@@ -1,4 +1,4 @@
-# 06. CubeMX 기본틀 만들기 전 참고문서 가이드
+# CubeMX 기본틀 만들기 전 참고문서 가이드
 
 > 목적: **답은 없음.** 어떤 문서의 어느 장에서 무엇을 찾아야 하는지만 적었어.
 > 찾은 값은 각 항목의 `찾은 값: ____` 칸이나 표의 빈 열에 직접 적고, 출처(문서·장·표 이름)도 같이 적어 두면 보고서 쓸 때 그대로 인용할 수 있어.
@@ -10,8 +10,8 @@
 
 ## 0. 권장 순서
 
-- [ ] **1단계** 보드 매뉴얼(UM1724)로 "이미 보드가 쓰고 있는 핀"과 "쓸 수 있는 핀" 확인
-- [ ] **2단계** 데이터시트(DS5319)로 각 기능이 나올 수 있는 핀 후보 고르기
+- [x] **1단계** 보드 매뉴얼(UM1724)로 "이미 보드가 쓰고 있는 핀"과 "쓸 수 있는 핀" 확인
+- [x] **2단계** 데이터시트(DS5319)로 각 기능이 나올 수 있는 핀 후보 고르기
 - [ ] **3단계** 센서 데이터시트로 전압·타이밍 조건 확인 (분압 저항, 입력 레벨)
 - [ ] **4단계** 레퍼런스 매뉴얼(RM0008)로 클럭·타이머·ADC·DMA 계산
 - [ ] **5단계** CubeMX에 입력
@@ -25,15 +25,15 @@ ST 홈페이지에서 "UM1724" 검색. 보드 번호(MB1136)와 리비전이 내
 
 | 찾을 것 | 볼 곳(장 이름) | 찾은 값 | 메모 |
 |---|---|---|---|
-| ST-LINK 가상 COM 포트에 연결된 USART와 그 TX/RX 핀 | Hardware layout and configuration → USART communication | | |
-| 그 핀들을 Arduino 헤더로 쓸 수 있는지 (솔더 브리지 기본 상태) | 같은 장 + Solder bridges 표 | | |
-| 사용자 LED(LD2)가 연결된 핀 | LEDs | | |
-| 사용자 버튼(B1) 핀 | Push-buttons | | |
-| 외부 클럭(HSE) 공급 방식: ST-LINK MCO / 크리스털 / 없음 중 내 보드 기본값 | OSC clock | | |
-| 32 kHz LSE 관련 핀 (쓰면 안 되는 핀인지) | OSC 32 kHz clock | | |
-| Arduino 헤더 핀 이름 ↔ MCU 핀 대응 | Extension connectors → Arduino 커넥터 표 | | |
-| Morpho 헤더(CN7/CN10) 배치 | Extension connectors → ST morpho 커넥터 표 | | |
-| 5V, 3.3V, GND 핀 위치와 5V 핀에서 끌어쓸 수 있는 전류 | Power supply and power selection | | MQ-135 히터 전류와 비교 |
+| ST-LINK 가상 COM 포트에 연결된 USART와 그 TX/RX 핀 | Hardware layout and configuration → USART communication | PA2(D1)/PA3(D0) | |
+| 그 핀들을 Arduino 헤더로 쓸 수 있는지 (솔더 브리지 기본 상태) | 같은 장 + Solder bridges 표 | SB62, SB63 --> ON/ SB13, SB14 --> OFF | 기본 솔더브릿지 변경 없이는 USART와 연결된 TX/RX 핀 사용 불가/보드가 공용이라 하드웨어 변경은 불가능 |
+| 사용자 LED(LD2)가 연결된 핀 | LEDs | PA5(D13) | |
+| 사용자 버튼(B1) 핀 | Push-buttons | PC13 | |
+| 외부 클럭(HSE) 공급 방식: ST-LINK MCO / 크리스털 / 없음 중 내 보드 기본값 | OSC clock | ST_LINK MCO는 clock 입력으로 사용 | 보드에 붙어 있는 라벨에 "MB1136 C-02 (or higher)"이기에 가능. input clock에서 frequency 변경 불가능. 8MHZ로 고정, PF0, PD0, DH0_OSC_IN에 연결되어 있음 |
+| 32 kHz LSE 관련 핀 (쓰면 안 되는 핀인지) | OSC 32 kHz clock | "The board making MB1136 C-03 (or higher) corresponds to a board using a new LSE crystal(ABS25) or C26, C31, and C32 value update.", "MB1136 C-02 (or higher) corresponds to a board configured with an on board 32kHz oscillator." | |
+| Arduino 헤더 핀 이름 ↔ MCU 핀 대응 | Extension connectors → Arduino 커넥터 표 | PA5/D13(6, CN5)/11(CN10), -/PC13/23(CN7), -/PD0/29(CN7) | pin name/arduino pin name(num)/ST morpho connector num |
+| Morpho 헤더(CN7/CN10) 배치 | Extension connectors → ST morpho 커넥터 표 | | UM1724 참고(너무 많음) |
+| 5V, 3.3V, GND 핀 위치와 5V 핀에서 끌어쓸 수 있는 전류 | Power supply and power selection | +5V/18(CN7 even), +3.3V/16(CN7, even), GND/9(CN10, odd), GND/19(CN7, odd), GND/(18, 20, 22)(CN7, even), GND/20(CN10, even) | MQ-135 히터 전류와 비교 |
 
 - [ ] 결론: 보드가 이미 점유한 핀 목록 → ____________________
 
@@ -46,13 +46,14 @@ ST 홈페이지 제품 페이지(STM32F103RB) → Documentation → Datasheet.
 
 | 찾을 것 | 볼 곳(장 이름) | 찾은 값 | 메모 |
 |---|---|---|---|
-| ADC 입력 채널(ADC12_INx)이 나오는 핀 후보 | Pinouts and pin descriptions → pin definitions 표의 Alternate functions 열 | | |
-| PWM용 타이머 채널(TIMx_CHy)이 나오는 핀 후보 (기본 / Remap 각각) | 같은 표의 Default / Remap 열 | | |
-| USART2 TX/RX 기본 핀 | 같은 표 | | UM1724 결과와 일치하는지 |
-| 각 후보 핀이 **FT(5V 허용)** 인지 | 같은 표의 I/O structure 열 + 표 아래 약어 설명 | | ADC 핀은 FT인지 아닌지 꼭 확인 |
-| ADC 입력 전압 범위(VREF−~VREF+) | Electrical characteristics → 12-bit ADC characteristics | | |
-| ADC 외부 입력 임피던스 최대값(R_AIN) 조건 | 같은 절 | | 분압 저항 크기 정할 때 필요 |
-| ADC 클럭 최대 주파수(f_ADC) | 같은 절 | | RM0008 값과 비교 |
+| ADC 입력 채널(ADC12_INx)이 나오는 핀 후보 | Pinouts and pin descriptions → pin definitions 표의 Alternate functions 열 | PC0(ADC12_IN10), PC1(ADC12_IN11), PC2(ADC12_IN12), PC3(ADC12_IN13), PA0(ADC12_IN0), PA1(ADC12_IN1), PA2(ADC12_IN2), PA3(ADC12_IN3), PA4(ADC12_IN4), PA5(ADC12_IN5), PA6(ADC12_IN6), PA7(ADC12_IN7), PC4(ADC12_IN14), PC5(ADC12_IN15), PB0(ADC12_IN8), PB1(ADC12_IN9) | 전부 FT 아님 |
+| PWM용 타이머 채널(TIMx_CHy)이 나오는 핀 후보 (기본 / Remap 각각) | 같은 표의 Default / Remap 열 | PA0(TIM2_CH1_ETR/-), PA1(TIM2_CH2/-), PA2(TIM2_CH3/-), PA3(TIM2_CH4/-), PA6(TIM3_CH1/TIM1_BKIN), PA7(TIM3_CH2/TIM1_CH1N), PB0(TIM3_CH3/TIM1_CH2N), PB1(TIM3_CH4/TIM1_CH3N), PE7(-/TIM1_ETR), PE8(-/TIM_CH1N), PE9(-/TIM1_CH1), PE10(-/TIM1_CH2N), PE11(-/TIM1_CH2), PE12(-/TIM1_CH3N), PE13(-/TIM1_CH3), PE14(-/TIM1_CH4), PE15(-/TIM1_BKIN), PB10(-/TIM2_CH3), PB11(-/TIM2_CH4), PB12(TIM1_BKIN/-), PB13(TIM1_CH1N/-), PB14(TIM1_CH2N/-), PB15(TIM1_CH3N/-), PD12(-/TIM4_CH1), PD13(-/TIM4_CH2), PD14(-/TIM4_CH3), PD15(-/TIM4_CH4), PC6(-/TIM3_CH1), PC7(-/TIM3_CH2), PC8(-/TIM3_CH3), PC9(-/TIM3_CH4), PA8(TIM1_CH1/-), PA9(TIM1_CH2/-), PA10(TIM1_CH3/-), PA11(TIM1_CH4/-), PA12(TIM1_ETR/-), JTDI(-/TIM2_CH1_ETR), PD2(TIM3_ETR/-), JTDO(-/TIM2_CH2), JNTRST(-/TIM3_CH1), PB5(-/TIM3_CH2), PB6(TIM4_CH1/-), PB7(TIM4_CH2/-), PB8(TIM4_CH3/-), PB9(TIM4_CH4/-), PE0(TIM4_ETR/-) | |
+| USART2 TX/RX 기본 핀 | 같은 표 | PA2(USART2_TX/-), PA3(USART2_RX/-), PD5(-/USART2_TX), PD6(-/USART2_RX) | UM1724 결과와 일치하는지 |
+| 각 후보 핀이 **FT(5V 허용)** 인지 | 같은 표의 I/O structure 열 + 표 아래 약어 설명 | ADC 핀은 전부 FT 아님 | ADC 핀은 FT인지 아닌지 꼭 확인 |
+| ADC 입력 전압 범위(VREF−~VREF+) | Electrical characteristics → 12-bit ADC characteristics | V_DDA(2.4V/3.6V/Power supply), V_REF+(2.4V/V_DDAV/Positive reference voltage) | Symbol(min/max/Parameter) |
+| ADC 외부 입력 임피던스 최대값(R_AIN) 조건 | 같은 절 | R_AIN,max(External input impedence) = 50kOhm | 분압 저항 크기 정할 때 필요. 단, R_AIN 값은 T_s(Cycles), t_s(us)에 따라 달라짐(정비례), R_AIN < T_s/(f_ADC*C_ADC*ln(2^(N+2)))-R_ADC. T_s = 55.5, f_ADC = 14MHz, t_s = 3.96us일 때, 최대. |
+| ADC 클럭 최대 주파수(f_ADC) | 같은 절 | 14MHz | RM0008 값과 비교. p.215 11.1 ADC introduction "The ADC input clock is generated from the PCLK2 clock divided by a prescaler and it must
+not exceed 14 MHz" |
 | I/O 핀 하나당 최대 출력 전류 | Electrical characteristics → I/O port characteristics / Absolute maximum ratings | | 스피커를 핀에 직접 물리면 안 되는 이유 |
 
 - [ ] 결론: ADC 핀 = ____ / PWM 핀 = ____ (타이머 ____ 채널 ____) / PIR 입력 핀 = ____
