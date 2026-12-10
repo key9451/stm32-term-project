@@ -31,7 +31,8 @@ ST 홈페이지에서 "UM1724" 검색. 보드 번호(MB1136)와 리비전이 내
 | Morpho 헤더(CN7/CN10) 배치 | Extension connectors → ST morpho 커넥터 표 | | UM1724 참고(너무 많음) |
 | 5V, 3.3V, GND 핀 위치와 5V 핀에서 끌어쓸 수 있는 전류 | Power supply and power selection | +5V/18(CN7 even), +3.3V/16(CN7, even), GND/9(CN10, odd), GND/19(CN7, odd), GND/(18, 20, 22)(CN7, even), GND/20(CN10, even) | |
 
-- [ ] 결론: 보드가 이미 점유한 핀 목록 → ____________________
+- [x] 결론: 보드가 이미 점유한 핀 목록 → PA2/PA3(USART2 ↔ ST-LINK VCP), PA5(LD2), PC13(B1), PD0/PD1(OSC_IN/OUT, ST-LINK MCO 8 MHz → HSE는 BYPASS), PC14/PC15(32 kHz LSE), PA13/PA14(SWDIO/SWCLK, ST-LINK 디버깅·업로드)
+  - 가변저항 전원: +3.3V(CN7-16) – GND(CN7-19 또는 20). 5V 금지(ADC 핀은 FT 아님)
 
 ---
 
@@ -51,7 +52,17 @@ ST 홈페이지 제품 페이지(STM32F103RB) → Documentation → Datasheet.
 | ADC 클럭 최대 주파수(f_ADC) | 같은 절 | 14MHz | RM0008 값과 비교. p.215 11.1 ADC introduction "The ADC input clock is generated from the PCLK2 clock divided by a prescaler and it must
 not exceed 14 MHz" |
 
-- [ ] 결론: ADC 핀 = PA0 / PWM 핀 = PA8 (타이머 TIM1 채널 CH1) / 샘플링 토글 핀 = ____
+- [x] 결론: ADC 핀 = PA0 / PWM 핀 = PA8 (타이머 TIM1 채널 CH1) / 샘플링 토글 핀 = PB5
+
+| 기능 | 핀 | Arduino / Morpho | 이유 |
+|---|---|---|---|
+| ADC(가변저항) | PA0 = ADC12_IN0 | A0 / CN7-28 | C8에도 있음, 보드 미사용. FT 아님 → 입력 0~3.3V |
+| PWM 20 kHz | PA8 = TIM1_CH1 (기본, Remap 없음) | D7 / CN10-23 | C8에도 있음. TIM1은 APB2라 72 MHz 그대로. 고급 타이머라 MOE 필요 |
+| USART2 | PA2 / PA3 | ST-LINK VCP | 보드가 PC와 이미 연결 |
+| 샘플링 토글 GPIO | PB5 (출력) | D4 / CN10-29 | C8에도 있음, 다른 기능과 안 겹침. AD2로 1 kHz 주기 측정 |
+| ADC 트리거 | TIM3 TRGO (내부) | 핀 없음 | PWM용 TIM1과 분리 → 1 kHz / 20 kHz 독립 설정 |
+
+- 모든 핀이 RB·C8 양쪽에 있음 → Proteus도 같은 매핑. (Proteus에서 HSE bypass 동작은 확인 필요)
 
 ---
 
@@ -141,4 +152,4 @@ not exceed 14 MHz" |
 | B1 버튼 / LD2 | | | | |
 | USART2 로그 | | | | |
 
-- [ ] 위 표를 `03_CubeMX_체크리스트.md`와 비교 → 다른 부분과 그 이유: ____________________
+``[ ] 위 표를 `03_CubeMX_체크리스트.md`와 비교 → 다른 부분과 그 이유: ____________________
