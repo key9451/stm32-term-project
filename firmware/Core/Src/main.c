@@ -126,6 +126,7 @@ HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_1);
 char msg[64];
 int n = snprintf(msg, sizeof msg, "boot: ADC1k PWM 20k UART115200\n\n");
 HAL_UART_Transmit(&huart2, (uint8_t*)msg, n, 100);
+HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, GPIO_PIN_SET);  // PWM ON 표시
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -490,6 +491,15 @@ void HAL_ADC_ConvHalfCpltCallback(ADC_HandleTypeDef *h)
 void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef *h)
 {
   if (h == &hadc1) on_sample(adc_buf[1]);
+}
+
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
+{
+  if (GPIO_Pin == B1_Pin && HAL_GetTick() - last_btn > 200) {  // 200 ms 디바운스
+    last_btn = HAL_GetTick();
+    pwm_on ^= 1;                                  // PWM ON/OFF 토글
+    HAL_GPIO_TogglePin(LD2_GPIO_Port, LD2_Pin);   // LD2로 상태 표시
+  }
 }
 /* USER CODE END 4 */
 
