@@ -124,7 +124,7 @@ HAL_ADC_Start_DMA(&hadc1, (uint32_t*)adc_buf, ADC_BUF_LEN);
 HAL_TIM_Base_Start(&htim3);
 HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_1);
 char msg[64];
-int n = snprintf(msg, sizeof msg, "boot: ADC1k PWM 20k UART115200\n\n");
+int n = snprintf(msg, sizeof msg, "boot: ADC 1k PWM 20k UART 115200\r\n");
 HAL_UART_Transmit(&huart2, (uint8_t*)msg, n, 100);
 HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, GPIO_PIN_SET);  // PWM ON 표시
   /* USER CODE END 2 */
