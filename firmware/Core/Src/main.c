@@ -119,6 +119,7 @@ SIM_ClockConfig();
 __HAL_TIM_SET_PRESCALER(&htim3, 7);     // 8 MHz/8/1000 = 1 kHz
 __HAL_TIM_SET_AUTORELOAD(&htim1, 399);  // 8 MHz/400 = 20 kHz
 #endif
+HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_1);
 char msg[64];
 int n = snprintf(msg, sizeof msg, "boot: ADC1k PWM 20k UART115200\n\n");
 HAL_UART_Transmit(&huart2, (uint8_t*)msg, n, 100);
