@@ -135,6 +135,16 @@ HAL_UART_Transmit(&huart2, (uint8_t*)msg, n, 100);
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+if (avg_ready) {
+  avg_ready = 0;
+  uint32_t arr = __HAL_TIM_GET_AUTORELOAD(&htim1);       // RB 3599 / SIM 399
+  uint32_t ccr = pwm_on ? (uint32_t)avg * arr / 4095u : 0;
+  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, ccr);
+  uint32_t mv = (uint32_t)avg * 3300u / 4095u;
+  n = snprintf(msg, sizeof msg, "adc=%4u  %4lumV  duty=%3lu%%  pwm=%s\r\n",
+               avg, mv, ccr * 100u / (arr + 1u), pwm_on ? "ON" : "OFF");
+  HAL_UART_Transmit(&huart2, (uint8_t*)msg, n, 100);
+}
   }
   /* USER CODE END 3 */
 }
