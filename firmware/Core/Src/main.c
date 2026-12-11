@@ -68,7 +68,9 @@ static void MX_TIM1_Init(void);
 static void MX_TIM3_Init(void);
 static void MX_USART2_UART_Init(void);
 /* USER CODE BEGIN PFP */
-
+#ifdef SIM
+static void SIM_ClockConfig(void);
+#endif
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -100,7 +102,9 @@ int main(void)
   SystemClock_Config();
 
   /* USER CODE BEGIN SysInit */
-
+#ifdef SIM
+SIM_ClockConfig();
+#endif
   /* USER CODE END SysInit */
 
   /* Initialize all configured peripherals */
@@ -111,6 +115,10 @@ int main(void)
   MX_TIM3_Init();
   MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
+#ifdef SIM
+__HAL_TIM_SET_PRESCALER(&htim3, 7);     // 8 MHz/8/1000 = 1 kHz
+__HAL_TIM_SET_AUTORELOAD(&htim1, 399);  // 8 MHz/400 = 20 kHz
+#endif
 char msg[64];
 int n = snprintf(msg, sizeof msg, "boot: ADC1k PWM 20k UART115200\n\n");
 HAL_UART_Transmit(&huart2, (uint8_t*)msg, n, 100);
@@ -433,7 +441,19 @@ static void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
-
+#ifdef SIM
+static void SIM_ClockConfig(void)
+{
+  RCC_ClkInitTypeDef c = {0};
+  c.ClockType = RCC_CLOCKTYPE_HCLK | RCC_CLOCKTYPE_SYSCLK |
+                RCC_CLOCKTYPE_PCLK1 | RCC_CLOCKTYPE_PCLK2;
+  c.SYSCLKSource   = RCC_SYSCLKSOURCE_HSI;   // 8 MHz, PLL 미사용
+  c.AHBCLKDivider  = RCC_SYSCLK_DIV1;
+  c.APB1CLKDivider = RCC_HCLK_DIV1;
+  c.APB2CLKDivider = RCC_HCLK_DIV1;
+  HAL_RCC_ClockConfig(&c, FLASH_LATENCY_0);
+}
+#endif
 /* USER CODE END 4 */
 
 /**
