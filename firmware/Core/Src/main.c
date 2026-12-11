@@ -50,7 +50,7 @@ UART_HandleTypeDef huart2;
 
 /* USER CODE BEGIN PV */
 #define ADC_BUF_LEN 2
-#define AVG_N
+#define AVG_N 100
 volatile uint16_t adc_buf[ADC_BUF_LEN];
 volatile uint32_t acc = 0, cnt = 0;
 volatile uint16_t avg = 0;
@@ -119,6 +119,9 @@ SIM_ClockConfig();
 __HAL_TIM_SET_PRESCALER(&htim3, 7);     // 8 MHz/8/1000 = 1 kHz
 __HAL_TIM_SET_AUTORELOAD(&htim1, 399);  // 8 MHz/400 = 20 kHz
 #endif
+HAL_ADCEx_Calibration_Start(&hadc1);
+HAL_ADC_Start_DMA(&hadc1, (uint32_t*)adc_buf, ADC_BUF_LEN);
+HAL_TIM_Base_Start(&htim3);
 HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_1);
 char msg[64];
 int n = snprintf(msg, sizeof msg, "boot: ADC1k PWM 20k UART115200\n\n");
@@ -455,6 +458,29 @@ static void SIM_ClockConfig(void)
   HAL_RCC_ClockConfig(&c, FLASH_LATENCY_0);
 }
 #endif
+static void on_sample(uint16_t v)
+{
+  HAL_GPIO_TogglePin(SAMPLE_TP_GPIO_Port, SAMPLE_TP_Pin); // 샘플 1개 = 엣지 1개
+  acc += v;
+  if (++cnt >= AVG_N) {          // 100개 모이면 평균
+    avg = acc / AVG_N;
+    acc = 0;
+    cnt = 0;
+    avg_ready = 1;               // main 루프에 알림
+  }
+}
+
+// DMA가 버퍼 앞 절반(adc_buf[0])을 채웠을 때
+void HAL_ADC_ConvHalfCpltCallback(ADC_HandleTypeDef *h)
+{
+  if (h == &hadc1) on_sample(adc_buf[0]);
+}
+
+// DMA가 버퍼 뒤 절반(adc_buf[1])을 채웠을 때
+void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef *h)
+{
+  if (h == &hadc1) on_sample(adc_buf[1]);
+}
 /* USER CODE END 4 */
 
 /**
