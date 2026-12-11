@@ -21,7 +21,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include <stdio.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -49,7 +49,14 @@ TIM_HandleTypeDef htim3;
 UART_HandleTypeDef huart2;
 
 /* USER CODE BEGIN PV */
-
+#define ADC_BUF_LEN 2
+#define AVG_N
+volatile uint16_t adc_buf[ADC_BUF_LEN];
+volatile uint32_t acc = 0, cnt = 0;
+volatile uint16_t avg = 0;
+volatile uint8_t avg_ready = 0;
+volatile uint8_t pwm_on = 1;
+volatile uint32_t last_btn = 0;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -104,7 +111,9 @@ int main(void)
   MX_TIM3_Init();
   MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
-
+char msg[64];
+int n = snprintf(msg, sizeof msg, "boot: ADC1k PWM 20k UART115200\n\n");
+HAL_UART_Transmit(&huart2, (uint8_t*)msg, n, 100);
   /* USER CODE END 2 */
 
   /* Infinite loop */
