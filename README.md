@@ -86,8 +86,8 @@ adc=2048  1650mV  duty= 49%  pwm=ON
 
 ## 3. 시연 동영상
 
-- YouTube: **(링크 추가 예정)**
-- 공개 방식: **(전체 공개 / 비공개+공유 중 선택해서 기입)**
+- YouTube: [**stm32-term-project**](https://youtu.be/mdpB89Qkn7A)
+- 공개 방식: **일부 공개**
 - 내용: Proteus 시뮬레이션 + Nucleo 실보드 구동, 설계 해설 (최대 5분)
 
 ---
